@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Globe — Login</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--transition:all .25s cubic-bezier(.4,0,.2,1)}
+[data-theme="light"]{
+  --bg:#f0f4fc;--bg2:#e4ecf9;--surface:#ffffff;--surface2:#f8faff;
+  --border:#dce8f8;--border2:#c5d9f5;--text:#0f1f3d;--text2:#3d5a8a;--muted:#7a99c4;
+  --accent:#2563eb;--accent-h:#1d4ed8;--accent-bg:#eff6ff;
+  --green:#059669;--green-bg:#ecfdf5;--red:#dc2626;--red-bg:#fef2f2;
+  --shadow:0 1px 3px rgba(37,99,235,.08),0 4px 16px rgba(37,99,235,.06);
+  --shadow-lg:0 8px 32px rgba(37,99,235,.12),0 2px 8px rgba(37,99,235,.08);
+}
+[data-theme="dark"]{
+  --bg:#0d1117;--bg2:#090d13;--surface:#161b26;--surface2:#1c2333;
+  --border:#21293a;--border2:#2d3a50;--text:#e2ecff;--text2:#7a99c4;--muted:#4a5f7a;
+  --accent:#3b82f6;--accent-h:#60a5fa;--accent-bg:rgba(59,130,246,.1);
+  --green:#34d399;--green-bg:rgba(52,211,153,.08);--red:#f87171;--red-bg:rgba(248,113,113,.08);
+  --shadow:0 1px 3px rgba(0,0,0,.3),0 4px 16px rgba(0,0,0,.2);
+  --shadow-lg:0 8px 32px rgba(0,0,0,.4),0 2px 8px rgba(0,0,0,.2);
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;transition:background .3s,color .3s}
+#loginView{min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse 70% 55% at 50% 0%,rgba(59,130,246,.1) 0%,transparent 65%),var(--bg);padding:24px;transition:background .3s}
+.login-outer{width:100%;max-width:420px;animation:riseUp .5s ease both}
+@keyframes riseUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.login-brand{text-align:center;margin-bottom:32px}
+.brand-icon{width:58px;height:58px;background:linear-gradient(135deg,var(--accent),#1d4ed8);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:1.7rem;margin:0 auto 14px;box-shadow:0 8px 24px rgba(37,99,235,.35)}
+.brand-name{font-size:1.9rem;font-weight:700;letter-spacing:.07em;color:var(--accent)}
+.brand-sub{font-family:'DM Mono',monospace;font-size:.63rem;color:var(--muted);letter-spacing:.18em;margin-top:4px;text-transform:uppercase}
+.login-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:36px 32px;box-shadow:var(--shadow-lg);position:relative;transition:background .3s,border-color .3s}
+.login-card::before{content:'';position:absolute;top:0;left:32px;right:32px;height:3px;background:linear-gradient(90deg,var(--accent),#60a5fa);border-radius:0 0 3px 3px}
+.login-heading{font-size:1.2rem;font-weight:600;color:var(--text);margin-bottom:4px}
+.login-sub{font-size:.85rem;color:var(--muted);margin-bottom:28px}
+.field{margin-bottom:18px}
+.field label{display:block;font-size:.78rem;font-weight:500;color:var(--text2);margin-bottom:7px}
+.input-wrap{position:relative}
+.input-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:1rem;pointer-events:none}
+.field input{width:100%;padding:11px 14px 11px 40px;background:var(--surface2);border:1.5px solid var(--border);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.9rem;outline:none;transition:var(--transition)}
+.field input:focus{border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 3px rgba(59,130,246,.12)}
+.field input::placeholder{color:var(--muted)}
+.login-error{display:none;background:var(--red-bg);border:1px solid rgba(220,38,38,.2);border-radius:8px;padding:10px 14px;font-size:.82rem;color:var(--red);margin-bottom:16px}
+.btn-login{width:100%;padding:13px;background:linear-gradient(135deg,var(--accent),#1d4ed8);color:#fff;font-family:'DM Sans',sans-serif;font-size:.95rem;font-weight:600;border:none;border-radius:10px;cursor:pointer;transition:var(--transition);box-shadow:0 4px 14px rgba(37,99,235,.35)}
+.btn-login:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(37,99,235,.45)}
+.btn-login:active{transform:translateY(0)}
+.btn-login.loading{opacity:.65;pointer-events:none}
+.theme-btn-float{position:fixed;top:18px;right:18px;width:40px;height:40px;background:var(--surface);border:1.5px solid var(--border);border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.15rem;transition:var(--transition);box-shadow:var(--shadow)}
+.theme-btn-float:hover{border-color:var(--accent);background:var(--accent-bg)}
+</style>
+</head>
+<body>
+<div id="loginView">
+  <button class="theme-btn-float" id="floatThemeBtn" onclick="toggleTheme()" title="Toggle theme">🌙</button>
+  <div class="login-outer">
+    <div class="login-brand">
+      <div class="brand-icon">🛡️</div>
+      <div class="brand-name">Globe</div>
+      <div class="brand-sub">Alarm Control System</div>
+    </div>
+    <div class="login-card">
+      <div class="login-heading">Welcome back</div>
+      <div class="login-sub">Sign in to access your alarm dashboard</div>
+      <div class="login-error" id="loginError">⚠️ Incorrect username or password.</div>
+      <div class="field">
+        <label>Username</label>
+        <div class="input-wrap">
+          <span class="input-icon">👤</span>
+          <input type="text" id="inputUser" placeholder="Enter your username" autocomplete="username" autofocus/>
+        </div>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <div class="input-wrap">
+          <span class="input-icon">🔑</span>
+          <input type="password" id="inputPass" placeholder="Enter your password" autocomplete="current-password"/>
+        </div>
+      </div>
+      <button class="btn-login" id="btnLogin" onclick="doLogin()">Sign In</button>
+    </div>
+  </div>
+</div>
+<script>
+let isDark = false;
+function toggleTheme(){
+  isDark = !isDark;
+  document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  document.getElementById('floatThemeBtn').textContent = isDark ? '☀️' : '🌙';
+}
+
+document.getElementById('inputPass').addEventListener('keydown',e=>{ if(e.key==='Enter') doLogin(); });
+document.getElementById('inputUser').addEventListener('keydown',e=>{ if(e.key==='Enter') document.getElementById('inputPass').focus(); });
+
+async function doLogin(){
+  const btn = document.getElementById('btnLogin');
+  const err = document.getElementById('loginError');
+  const username = document.getElementById('inputUser').value.trim();
+  const password = document.getElementById('inputPass').value;
+  if(!username || !password){ showErr('All fields required'); return; }
+  btn.classList.add('loading'); btn.textContent = 'Signing in…';
+  err.style.display = 'none';
+  try {
+    const res = await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password})});
+    const data = await res.json();
+    if(data.ok){
+      btn.textContent = 'Access granted ✓';
+      setTimeout(()=> window.location.href = '/dashboard', 500);
+    } else {
+      err.style.display = 'block';
+      document.getElementById('inputPass').value = '';
+      btn.classList.remove('loading'); btn.textContent = 'Sign In';
+    }
+  } catch(e){
+    err.textContent = '⚠️ Connection error. Try again.';
+    err.style.display = 'block';
+    btn.classList.remove('loading'); btn.textContent = 'Sign In';
+  }
+}
+</script>
+</body>
+</html>
